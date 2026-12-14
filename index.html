@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Calculator</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #1e1e2f, #2d2d44);
+  }
+
+  .calculator {
+    background: #1c1c2b;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6),
+                inset 0 0 15px rgba(255, 255, 255, 0.03);
+    width: 340px;
+  }
+
+  .display {
+    background: #0f0f19;
+    color: #fff;
+    font-size: 2.4rem;
+    text-align: right;
+    padding: 20px 18px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    min-height: 80px;
+    overflow-x: auto;
+    word-wrap: break-word;
+    letter-spacing: 1px;
+    box-shadow: inset 0 4px 10px rgba(0,0,0,0.7);
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  button {
+    border: none;
+    outline: none;
+    padding: 18px 0;
+    font-size: 1.3rem;
+    border-radius: 12px;
+    cursor: pointer;
+    background: #2a2a3d;
+    color: #eaeaea;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+  }
+
+  button:hover {
+    background: #3a3a52;
+    transform: translateY(-2px);
+  }
+
+  button:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 3px rgba(0,0,0,0.4);
+  }
+
+  .operator {
+    background: #ff9f1c;
+    color: #1c1c2b;
+    font-weight: bold;
+  }
+  .operator:hover { background: #ffb547; }
+
+  .equal {
+    background: #00c2a8;
+    color: #1c1c2b;
+    font-weight: bold;
+    grid-column: span 2;
+  }
+  .equal:hover { background: #00e0c2; }
+
+  .clear {
+    background: #ff4d6d;
+    color: #fff;
+    font-weight: bold;
+  }
+  .clear:hover { background: #ff6b85; }
+
+  .zero {
+    grid-column: span 1;
+  }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display" id="display">0</div>
+  <div class="buttons">
+    <button class="clear" onclick="clearDisplay()">AC</button>
+    <button onclick="deleteLast()">DEL</button>
+    <button class="operator" onclick="appendValue('%')">%</button>
+    <button class="operator" onclick="appendValue('/')">÷</button>
+
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button class="operator" onclick="appendValue('*')">×</button>
+
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button class="operator" onclick="appendValue('-')">−</button>
+
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button class="operator" onclick="appendValue('+')">+</button>
+
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('.')">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+
+<script>
+  const display = document.getElementById('display');
+  let currentInput = '';
+
+  // Value append karna
+  function appendValue(value) {
+    // Agar display me 0 hai aur number type ho raha hai to 0 hata de
+    if (currentInput === '0' && value !== '.') {
+      currentInput = '';
+    }
+    // Ek se zyada dot prevent karna
+    if (value === '.' && currentInput.slice(-1) === '.') return;
+    
+    currentInput += value;
+    display.innerText = currentInput;
+  }
+
+  // Display clear karna
+  function clearDisplay() {
+    currentInput = '';
+    display.innerText = '0';
+  }
+
+  // Last character delete karna
+  function deleteLast() {
+    currentInput = currentInput.slice(0, -1);
+    display.innerText = currentInput || '0';
+  }
+
+  // Result calculate karna
+  function calculate() {
+    try {
+      // Safety check: sirf valid characters allow
+      if (!/^[0-9+\-*/.%() ]+$/.test(currentInput)) {
+        throw new Error('Invalid');
+      }
+      let result = eval(currentInput);
+      
+      // Division by zero check
+      if (!isFinite(result)) {
+        display.innerText = 'Error';
+        currentInput = '';
+        return;
+      }
+      
+      // Long decimals ko round karna
+      result = Math.round(result * 1e10) / 1e10;
+      
+      display.innerText = result;
+      currentInput = result.toString();
+    } catch (e) {
+      display.innerText = 'Error';
+      currentInput = '';
+    }
+  }
+
+  // Keyboard support
+  document.addEventListener('keydown', (e) => {
+    const key = e.key;
+    if (/[0-9]/.test(key) || ['+', '-', '*', '/', '.', '%'].includes(key)) {
+      appendValue(key);
+    } else if (key === 'Enter' || key === '=') {
+      e.preventDefault();
+      calculate();
+    } else if (key === 'Backspace') {
+      deleteLast();
+    } else if (key === 'Escape') {
+      clearDisplay();
+    }
+  });
+</script>
+
+</body>
+</html>
