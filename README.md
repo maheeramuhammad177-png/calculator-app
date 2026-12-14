@@ -13,7 +13,7 @@ A simple calculator built with HTML, CSS, and JavaScript.
 - Vanilla JavaScript
 
 ## 🔗 Live Demo
-[View Live](https://maheeramuhammad177-png.github.io/calculator-app/)
+[View Live] (https://maheeramuhammad177-png.github.io/calculator-app/)
 
 ## 👨‍💻 Author
 Maheera Muhammad— [GitHub](https://github.com/maheeramuhammad177-png)
